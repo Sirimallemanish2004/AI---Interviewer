@@ -1,16 +1,21 @@
-import os
 from html import escape
 
 import streamlit as st
 
+from utils import env
+
 
 def render_avatar_status(interview_session_id: str):
-    enabled = os.getenv("BEYOND_PRESENCE_ENABLED", "false").lower() == "true"
-    api_key = os.getenv("BEYOND_PRESENCE_API_KEY", "")
-    avatar_id = os.getenv("BEYOND_PRESENCE_AVATAR_ID", "")
-    embed_url = os.getenv("BEYOND_PRESENCE_EMBED_URL", "").strip()
+    enabled = env("BEYOND_PRESENCE_ENABLED", "false").lower() == "true"
+    api_key = env("BEYOND_PRESENCE_API_KEY")
+    avatar_id = env("BEYOND_PRESENCE_AVATAR_ID")
+    embed_url = env("BEYOND_PRESENCE_EMBED_URL").strip()
     if not enabled or not api_key:
-        st.warning("Beyond Presence is unavailable. Text mode remains fully usable.")
+        st.warning(
+            "Beyond Presence is disabled or not configured. In Streamlit Cloud, add "
+            "BEYOND_PRESENCE_ENABLED, BEYOND_PRESENCE_API_KEY, and "
+            "BEYOND_PRESENCE_EMBED_URL under App settings > Secrets. Text mode remains available."
+        )
         return
 
     if embed_url:
@@ -33,6 +38,7 @@ def render_avatar_status(interview_session_id: str):
     st.error(
         "The Beyond Presence SDK embed is not configured yet. "
         "Create a Managed Agent in Beyond Presence Studio, copy its embed URL, "
-        "and set BEYOND_PRESENCE_EMBED_URL in .env."
+        "and add BEYOND_PRESENCE_EMBED_URL to Streamlit Cloud App settings > Secrets "
+        "(or to .env when running locally)."
     )
     st.info("You can continue this interview in Text mode by selecting Text interview.")

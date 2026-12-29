@@ -16,6 +16,7 @@ from utils import (
     delete_session,
     get_history,
     save_interview,
+    env,
 )
 
 load_dotenv()
@@ -185,6 +186,12 @@ def review_profile(profile):
 
 def resume_page():
     st.title("Upload resume")
+    if not env("GROQ_API_KEY"):
+        st.error(
+            "Groq is not configured. In Streamlit Cloud, add GROQ_API_KEY under "
+            "App settings > Secrets, then restart the app."
+        )
+        return
     st.caption("Only text-based PDF resumes are supported. Maximum 5 MB.")
     uploaded = st.file_uploader("PDF resume", type=["pdf"], key="resume_upload")
     if uploaded:
@@ -215,6 +222,12 @@ def resume_page():
 
 def setup_page():
     st.title("Choose interview mode")
+    if not env("GROQ_API_KEY"):
+        st.error(
+            "Groq is not configured. Add GROQ_API_KEY under Streamlit Cloud "
+            "App settings > Secrets, then restart the app."
+        )
+        return
     st.write("Six questions by default: technical, resume/project, problem-solving, and behavioural.")
     col1, col2 = st.columns(2)
     with col1:
